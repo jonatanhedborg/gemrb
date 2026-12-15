@@ -39,6 +39,7 @@
 #include "Strings/StringConversion.h"
 #include "Strings/StringMap.h"
 
+#include <list>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -345,7 +346,8 @@ private:
 	/** Next Script Name */
 	path_t nextScript;
 
-	std::deque<Timer> timers;
+	// a list, since controls hold on to pointers to their timers while others get added and removed
+	std::list<Timer> timers;
 	std::unique_ptr<KeyMap> keyMap;
 	Scriptable* CutSceneRunner = nullptr;
 
