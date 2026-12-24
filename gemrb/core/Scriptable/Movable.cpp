@@ -652,9 +652,13 @@ void Movable::ScheduleFindPath(
 	// actor's own footprint so a co-occupant cannot be masked by it
 	const bool selfBumpable = !self || self->ValidTarget(GA_ONLY_BUMPABLE);
 	bool canRePathIgnoringActors = false;
+	bool canWaitForActors = false;
 	int pathfindingFlags = PF_SIGHT | InOptionalAdditionalFlags;
 	if (InRequestType == FindPathRequestType::WalkTo) {
 		canRePathIgnoringActors = self && self->ValidTarget(GA_CAN_BUMP);
+		// When the player sends someone through a passage that is blocked by an actor we can't bump
+		// (nobody can be bumped in combat or while walking), go there and wait for it to clear.
+		canWaitForActors = self && self->InParty && InMinDistance == 0 && !core->InCutSceneMode();
 		pathfindingFlags |= PF_ACTORS_ARE_BLOCKING;
 	}
 
@@ -680,6 +684,7 @@ void Movable::ScheduleFindPath(
 		canRePathIgnoringActors,
 		BlocksSearchMap(),
 		selfBumpable);
+	pathfindingRequest.canWaitForActors = canWaitForActors;
 
 	// note appropriate movement state and submit the request
 	SetMovementState(MovementState::FindPathScheduled);
