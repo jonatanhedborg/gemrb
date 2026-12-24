@@ -502,6 +502,14 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
 				   uint8_t(area->GetBlockedInRadius(wallProbe, circleSize)),
 				   uint8_t(area->GetBlocked(Pos)), Distance(Destination, this), requestedGoalDistance,
 				   CurrentAction ? int(CurrentAction->actionID) : -1);
+		// The path can be outdated (a door closed, we got bumped off it), so first try a new one
+		// from here. The number of tries is limited, since the new path may lead to the same spot.
+		constexpr int MAX_WALL_TRIES = 3;
+		if (actor && wallTries < MAX_WALL_TRIES) {
+			++wallTries;
+			Backoff();
+			return;
+		}
 		Log(DEBUG, "PathFinder", "Abandoning because I'm in front of a wall");
 		ClearPath(true);
 		ReleaseCurrentAction(); // otherwise MoveToPoint and others that keep retrying will loop
@@ -809,6 +817,7 @@ void Movable::WalkTo(const Point& Des, int distance, FindPathRequestType InReque
 	const Actor* actor = Scriptable::As<Actor>(this);
 
 	prevTicks = Ticks;
+	if (Destination != Des) wallTries = 0;
 	Destination = Des;
 	if (pathAbandoned) {
 		LogDebugPathfinder("Movable::WalkTo", "{}: refusing dest={} minDist={}, path was abandoned last step (at {}, dist={}, "
@@ -944,6 +953,7 @@ void Movable::ClearPath(bool resetDestination)
 		// make sure ClearPath doesn't screw Destination (in the rare cases Destination
 		// is set before ClearPath
 		Destination = Pos;
+		wallTries = 0;
 
 		if (StanceID == IE_ANI_WALK || StanceID == IE_ANI_RUN) {
 			SetStanceDirect(IE_ANI_AWAKE);
