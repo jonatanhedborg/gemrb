@@ -1909,6 +1909,22 @@ Actor* Map::GetActor(const Point& p, int flags, const Movable* checker) const
 	return nullptr;
 }
 
+// Find who blocks the mover from taking a step to p. Anyone it already overlaps doesn't count as long
+// as the step leads away from them, otherwise the mover could never get free again.
+Actor* Map::GetActorBlockingStep(const Point& p, int flags, const Movable* mover) const
+{
+	for (auto actor : actors) {
+		if (!actor->IsOver(p)) continue;
+		if (!actor->BlocksSearchMap()) continue;
+		if (!actor->ValidTarget(flags, mover)) continue;
+
+		const Point center = actor->SMPos.ToNavmapCenter();
+		if (actor->IsOver(mover->Pos) && SquaredDistance(p, center) > SquaredDistance(mover->Pos, center)) continue;
+		return actor;
+	}
+	return nullptr;
+}
+
 Actor* Map::GetActorInRadius(const Point& p, int flags, unsigned int radius, const Scriptable* checker) const
 {
 	for (auto actor : actors) {

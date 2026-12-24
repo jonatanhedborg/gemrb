@@ -426,9 +426,9 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
 
 	// check if anyone is blocking the position where we want to move to
 	Point nextPos(Pos.x + moveX, Pos.y + moveY);
-	Actor* actorInTheWay = area->GetActor(nextPos, GA_NO_DEAD | GA_NO_UNSCHEDULED | GA_NO_SELF, this);
 	bool blocksSearch = BlocksSearchMap();
-	if (actorInTheWay && blocksSearch && actorInTheWay->BlocksSearchMap()) {
+	Actor* actorInTheWay = blocksSearch ? area->GetActorBlockingStep(nextPos, GA_NO_DEAD | GA_NO_UNSCHEDULED | GA_NO_SELF, this) : nullptr;
+	if (actorInTheWay) {
 		// Give up instead of bumping if you are close to the goal
 		// the cut-off should be max 1 foot, so attacking with close-ranged weapons is unlikely to stop approaching too soon
 		// attacking actions already take weapon range into account when
