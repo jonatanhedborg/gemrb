@@ -424,7 +424,13 @@ void Actor::SetAnimationID(stat_t animID)
 	if (row == TableMgr::npos) {
 		const auto* anim = anims->GetAnimation(IE_ANI_WALK, S);
 		if (anim) {
-			SetBase(IE_MOVEMENTRATE, anim->at(0)->GetFrameCount());
+			stat_t rate = anim->at(0)->GetFrameCount();
+			// the smoother iwd animations have way more frames than they are fast
+			int animType = anims->GetAnimType();
+			if (animType == IE_ANI_TWO_FILES_3 || animType == IE_ANI_TWO_FILES_3B || animType == IE_ANI_TWO_FILES_3C) {
+				rate = std::min<stat_t>(rate, 9);
+			}
+			SetBase(IE_MOVEMENTRATE, rate);
 		} else {
 			Log(WARNING, "Actor", "Unable to determine movement rate for animation {:#x}!", animID);
 		}
