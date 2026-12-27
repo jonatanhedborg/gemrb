@@ -33,6 +33,8 @@ private:
 	/** Draws the Control on the Output Display */
 	void WillDraw(const Region& /*drawFrame*/, const Region& /*clip*/) override;
 	void DrawSelf(const Region& drawFrame, const Region&) override;
+	/** Moves the view, keeping it inside the map */
+	void SetScrollPos(const Point& pos);
 
 public:
 	WorldMapControl(const Region& frame, Holder<Font> font);
@@ -40,6 +42,7 @@ public:
 
 	/** Allows modification of the scrolling factor from outside */
 	void ScrollDelta(const Point& delta) override;
+	/** Scrolls to a position on the map; (0, 0) centers on the current area instead */
 	void ScrollTo(const Point& pos) override;
 
 	Point Pos;

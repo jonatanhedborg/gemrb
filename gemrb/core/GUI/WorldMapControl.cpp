@@ -163,28 +163,31 @@ void WorldMapControl::DrawSelf(const Region& rgn, const Region& /*clip*/)
 
 void WorldMapControl::ScrollDelta(const Point& delta)
 {
-	ScrollTo(Pos + delta);
+	// don't go through ScrollTo, since reaching the top left corner would recenter the map
+	SetScrollPos(Pos + delta);
 }
 
 void WorldMapControl::ScrollTo(const Point& pos)
 {
-	Pos = pos;
-	const WorldMap* worldmap = core->GetWorldMap();
-	const Holder<Sprite2D> MapMOS = worldmap->GetMapMOS();
-
+	Point newPos = pos;
 	if (pos.IsZero()) {
 		// center worldmap on current area
-		const WMPAreaEntry* areaEntry = worldmap->GetArea(currentArea);
+		const WMPAreaEntry* areaEntry = core->GetWorldMap()->GetArea(currentArea);
 		if (areaEntry) {
-			Pos.x = areaEntry->pos.x - frame.w / 2;
-			Pos.y = areaEntry->pos.y - frame.h / 2;
+			newPos.x = areaEntry->pos.x - frame.w / 2;
+			newPos.y = areaEntry->pos.y - frame.h / 2;
 		}
 	}
+	SetScrollPos(newPos);
+}
 
+void WorldMapControl::SetScrollPos(const Point& pos)
+{
+	const Holder<Sprite2D> MapMOS = core->GetWorldMap()->GetMapMOS();
 	int maxx = MapMOS->Frame.w - frame.w;
 	int maxy = MapMOS->Frame.h - frame.h;
-	Pos.x = Clamp<int>(Pos.x, 0, maxx);
-	Pos.y = Clamp<int>(Pos.y, 0, maxy);
+	Pos.x = Clamp<int>(pos.x, 0, maxx);
+	Pos.y = Clamp<int>(pos.y, 0, maxy);
 
 	MarkDirty();
 }
